@@ -1,0 +1,7 @@
+{
+  "repository": "leo1394/homebrew-gits",
+  "description": "Project-scoped Git submodule workflow with a shared repository cache",
+  "license": "MIT",
+  "template": "gits",
+  "tag_file": "bin/gits"
+}

@@ -1,0 +1,12 @@
+{
+  "repository": "leo1394/homebrew-ferrie",
+  "description": "Install Android and iOS apps from files or URLs",
+  "license": "MIT",
+  "template": "ferrie",
+  "assets": {
+    "macos.arm": "ferrie_{version}_darwin_arm64",
+    "macos.intel": "ferrie_{version}_darwin_amd64",
+    "linux.arm": "ferrie_{version}_linux_arm64",
+    "linux.intel": "ferrie_{version}_linux_amd64"
+  }
+}

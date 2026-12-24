@@ -1,0 +1,68 @@
+name: Test and distribute a package
+on:
+  workflow_call:
+    inputs:
+      package:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      refresh:
+        required: true
+        type: boolean
+      dry_run:
+        required: true
+        type: boolean
+permissions:
+  contents: read
+env:
+  PACKAGE: ${{ inputs.package }}
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Verify published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/tap.py prepare "$PACKAGE" --expected "$VERSION"
+      - name: Install and test without publishing credentials
+        run: python3 scripts/check.py "$PACKAGE" --prefix "$(brew --prefix)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tested-${{ inputs.package }}
+          path: .work/${{ inputs.package }}/tested/
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: test
+    if: github.repository == 'leo1394/homebrew-tap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: tested-${{ inputs.package }}
+          path: .work/tested
+      - name: Recheck upstream and render from the trusted template
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFRESH: ${{ inputs.refresh }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          flags=()
+          if [[ "$REFRESH" == true ]]; then flags+=(--refresh); fi
+          if [[ "$DRY_RUN" != true ]]; then flags+=(--apply); fi
+          python3 scripts/publish.py "$PACKAGE" .work/tested "${flags[@]}"

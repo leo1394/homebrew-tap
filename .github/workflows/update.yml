@@ -1,0 +1,71 @@
+name: Update Homebrew packages
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Registered package, or leave blank for all
+        type: string
+        default: ""
+      refresh:
+        description: Retest the current release and regenerate its template
+        type: boolean
+        default: false
+      dry_run:
+        description: Validate only
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: update-tap
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main' && github.repository == 'leo1394/homebrew-tap'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      packages: ${{ steps.plan.outputs.matrix }}
+      failed: ${{ steps.plan.outputs.failed }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTED: ${{ inputs.package }}
+          REFRESH: ${{ inputs.refresh }}
+        run: |
+          flags=()
+          if [[ "$REFRESH" == true ]]; then flags+=(--refresh); fi
+          python3 scripts/tap.py discover "${flags[@]}" -- "$SELECTED"
+
+  discovery-errors:
+    needs: discover
+    if: needs.discover.outputs.failed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "One or more packages could not be checked. See discovery annotations." && exit 1
+
+  update:
+    needs: discover
+    if: needs.discover.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: ${{ fromJSON(needs.discover.outputs.packages) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/package.yml
+    with:
+      package: ${{ matrix.name }}
+      version: ${{ matrix.version }}
+      refresh: ${{ inputs.refresh || false }}
+      dry_run: ${{ inputs.dry_run || false }}

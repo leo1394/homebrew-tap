@@ -1,0 +1,11 @@
+{
+  "repository": "leo1394/Agenux",
+  "description": "Manage remote agent sessions and tasks over SSH",
+  "license": "Apache-2.0",
+  "template": "agenux",
+  "assets": {
+    "macos.arm": "agenux-{version}.arm64_sequoia.bottle.tar.gz",
+    "linux.arm": "agenux_{version}_linux_arm64.tar.gz",
+    "linux.intel": "agenux_{version}_linux_amd64.tar.gz"
+  }
+}

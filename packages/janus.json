@@ -1,0 +1,8 @@
+{
+  "repository": "leo1394/homebrew-janus",
+  "description": "SSH hosts and AI Agents with macOS Keychain authentication",
+  "license": "Apache-2.0",
+  "template": "janus",
+  "bottle": true,
+  "assets": {"universal": "janus_{version}_darwin_universal.tar.gz"}
+}
