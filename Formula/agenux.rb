@@ -2,21 +2,21 @@
 class Agenux < Formula
   desc "Manage remote agent sessions and tasks over SSH"
   homepage "https://github.com/leo1394/Agenux"
-  version "1.0.11"
+  version "1.0.12"
   license "Apache-2.0"
 
   on_macos do
-    url "https://github.com/leo1394/Agenux/releases/download/v1.0.11/agenux-1.0.11.arm64_sequoia.bottle.tar.gz"
-    sha256 "97e26daf446111b88cdf93c1507b2944b78a0584991389679fef4d0c7e983091"
+    url "https://github.com/leo1394/Agenux/releases/download/v1.0.12/agenux-1.0.12.arm64_sequoia.bottle.tar.gz"
+    sha256 "a0b39725501f9f31a91d69927108bdc6a478817315f3e46775e62cf68cf4d165"
   end
   on_linux do
     on_arm do
-      url "https://github.com/leo1394/Agenux/releases/download/v1.0.11/agenux_1.0.11_linux_arm64.tar.gz"
-      sha256 "b666bcecb0b14583b7437c9b16e239aad45c42cad4c95d0f181e15b9e5723a11"
+      url "https://github.com/leo1394/Agenux/releases/download/v1.0.12/agenux_1.0.12_linux_arm64.tar.gz"
+      sha256 "6718233034c545b6709dd0170839004a832d85ef69a265a83b87b803e5235d04"
     end
     on_intel do
-      url "https://github.com/leo1394/Agenux/releases/download/v1.0.11/agenux_1.0.11_linux_amd64.tar.gz"
-      sha256 "84c3bcac47069a0a45832db2ef0a309d0cb3ad7e7381e30021ae404814b81c6a"
+      url "https://github.com/leo1394/Agenux/releases/download/v1.0.12/agenux_1.0.12_linux_amd64.tar.gz"
+      sha256 "5c5a424bb55f0475800802d189e1b5b75808b13b240d93c5a8e64b28dc6de93c"
     end
   end
 
